@@ -12,6 +12,17 @@
 pip install -r requirements.txt
 ```
 
+## Настройка и запуск в Docker
+
+Таймаут сетевого запроса можно задать через переменную окружения `MATRIX_TIMEOUT` в секундах (по умолчанию `10.0`, пример в `.env.example`).
+
+Запуск тестов в изолированном контейнере:
+
+```bash
+docker build -t avito-matrix-spiral .
+docker run --rm -e MATRIX_TIMEOUT=10.0 avito-matrix-spiral
+```
+
 ## Объём задачи
 
 **Что будет сделано:**

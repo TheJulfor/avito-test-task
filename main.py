@@ -1,5 +1,6 @@
 from urllib.parse import urlparse
 import httpx
+import os
 
 class MatrixFetchError(Exception):
     pass
@@ -12,10 +13,22 @@ def validate_url(url: str) -> None:
     if parsed.scheme not in ("http", "https") or not parsed.netloc:
         raise ValueError("URL must be a valid HTTP or HTTPS address")
 
+def get_timeout() -> float:
+    raw = os.getenv("MATRIX_TIMEOUT", "10.0")
+    try:
+        timeout = float(raw)
+        if timeout <= 0:
+            raise ValueError
+        return timeout
+    except ValueError as error:
+        raise ValueError("MATRIX_TIMEOUT must be a positive number") from error
+
+
 async def fetch_matrix_text(url: str) -> str:
     validate_url(url)
+    timeout = get_timeout()
     try:
-        async with httpx.AsyncClient(timeout=10.0) as client:
+        async with httpx.AsyncClient(timeout=timeout) as client:
             response = await client.get(url)
             response.raise_for_status()
             return response.text
