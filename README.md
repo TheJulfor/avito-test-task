@@ -4,6 +4,14 @@
 
 - Исходное задание: https://github.com/avito-tech/python-trainee-assignment
 
+## Как запустить
+
+Требуется Python 3.10+. Также установите зависимости:
+
+```bash
+pip install -r requirements.txt
+```
+
 ## Объём задачи
 
 **Что будет сделано:**
