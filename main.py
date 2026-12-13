@@ -1,9 +1,19 @@
+from urllib.parse import urlparse
 import httpx
 
 class MatrixFetchError(Exception):
     pass
 
+class MatrixParseError(ValueError):
+    pass
+
+def validate_url(url: str) -> None:
+    parsed = urlparse(url.strip())
+    if parsed.scheme not in ("http", "https") or not parsed.netloc:
+        raise ValueError("URL must be a valid HTTP or HTTPS address")
+
 async def fetch_matrix_text(url: str) -> str:
+    validate_url(url)
     try:
         async with httpx.AsyncClient(timeout=10.0) as client:
             response = await client.get(url)
@@ -18,10 +28,24 @@ def parse_matrix(text: str) -> list[list[int]]:
         cleaned = line.strip()
         if not cleaned or cleaned.startswith("+"):
             continue
+        if not (cleaned.startswith("|") and cleaned.endswith("|")):
+            raise MatrixParseError("Invalid matrix row format")
         cells = [item.strip() for item in cleaned.strip("|").split("|")]
-        row = [int(item) for item in cells if item]
+        row: list[int] = []
+        for item in cells:
+            if not item.isdigit():
+                raise MatrixParseError(f"Invalid matrix value: {item!r}")
+            row.append(int(item))
         if row:
             matrix.append(row)
+
+    if not matrix:
+        raise MatrixParseError("Matrix is empty")
+
+    size = len(matrix)
+    if any(len(row) != size for row in matrix):
+        raise MatrixParseError("Matrix must be square")
+
     return matrix
 
 def traverse_spiral(matrix: list[list[int]]) -> list[int]:

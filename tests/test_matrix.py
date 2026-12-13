@@ -2,7 +2,7 @@ import asyncio
 import httpx
 import pytest
 
-from main import MatrixFetchError, get_matrix, parse_matrix, traverse_spiral
+from main import MatrixFetchError, MatrixParseError, get_matrix, parse_matrix, traverse_spiral
 
 SOURCE_URL = "https://raw.githubusercontent.com/avito-tech/python-trainee-assignment/main/matrix.txt"
 TRAVERSAL = [
@@ -61,3 +61,38 @@ async def test_timeout_error(monkeypatch):
     monkeypatch.setattr(httpx.AsyncClient, "get", mock_get)
     with pytest.raises(MatrixFetchError):
         await get_matrix("https://example.com/matrix.txt")
+
+
+@pytest.mark.asyncio
+async def test_invalid_url():
+    with pytest.raises(ValueError):
+        await get_matrix("not-a-valid-url")
+
+
+def test_empty_matrix():
+    with pytest.raises(MatrixParseError):
+        parse_matrix("")
+
+
+def test_non_square_matrix():
+    raw = """
+    +---+---+---+
+    | 1 | 2 | 3 |
+    +---+---+---+
+    | 4 | 5 | 6 |
+    +---+---+---+
+    """
+    with pytest.raises(MatrixParseError):
+        parse_matrix(raw)
+
+
+def test_invalid_cell_value():
+    raw = """
+    +----+----+
+    | 1  | -2 |
+    +----+----+
+    | 3  | 4  |
+    +----+----+
+    """
+    with pytest.raises(MatrixParseError):
+        parse_matrix(raw)
