@@ -30,6 +30,13 @@ docker run --rm -e MATRIX_TIMEOUT=10.0 avito-matrix-spiral
 [10, 50, 90, 130, 140, 150, 160, 120, 80, 40, 30, 20, 60, 100, 110, 70]
 ```
 
+Результат прогона автотестов (`python -m pytest -v`):
+```text
+tests/test_matrix.py::test_get_matrix_avito PASSED
+...
+10 passed in 0.35s
+```
+
 ## Объём задачи
 
 **Что будет сделано:**
